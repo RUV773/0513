@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star Repairer</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+    :root {
+      --bg-0: #010204;
+      --bg-1: #05080d;
+      --bg-2: #080d14;
+      --panel: rgba(18, 22, 27, 0.8);
+      --panel-soft: rgba(255, 255, 255, 0.04);
+      --line: rgba(145, 158, 172, 0.2);
+      --line-strong: rgba(165, 176, 188, 0.36);
+      --text: #d8dee6;
+      --muted: rgba(216, 222, 230, 0.64);
+      --muted-2: rgba(216, 222, 230, 0.48);
+      --steel: #2b333c;
+      --steel-hover: #38424d;
+      --accent: #b9824a;
+      --accent-soft: rgba(185, 130, 74, 0.14);
+      --ship-blue: #8fb9e8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-y: scroll;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 108%, rgba(52, 56, 58, 0.42) 0%, rgba(12, 17, 23, 0.34) 24%, transparent 45%),
+        radial-gradient(circle at 12% 16%, rgba(34, 40, 50, 0.36), transparent 35%),
+        radial-gradient(circle at 88% 10%, rgba(54, 62, 70, 0.18), transparent 32%),
+        linear-gradient(to top, #07090b 0%, #080d14 36%, #04070d 68%, #010204 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(#ffffff 0.7px, transparent 0.7px),
+        radial-gradient(#8ebfff 0.9px, transparent 0.9px),
+        radial-gradient(#ffffff 1.1px, transparent 1.1px);
+      background-size: 96px 96px, 160px 160px, 250px 250px;
+      background-position: 0 0, 45px 60px, 120px 30px;
+      opacity: 0.12;
+      animation: starsMove 45s linear infinite;
+      z-index: -2;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      left: -15%;
+      bottom: -36%;
+      width: 130%;
+      height: 58%;
+      background: radial-gradient(ellipse at center, rgba(70, 69, 62, 0.22) 0%, rgba(22, 27, 31, 0.5) 42%, rgba(4, 6, 9, 0.92) 72%, transparent 74%);
+      border-radius: 50% 50% 0 0;
+      filter: blur(1px);
+      opacity: 0.38;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    @keyframes starsMove {
+      from { transform: translateY(0); }
+      to { transform: translateY(96px); }
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1180px, 92%);
+      margin: 0 auto;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: rgba(5, 7, 10, 0.9);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      background: var(--steel);
+      border: 1px solid var(--line-strong);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.035), 0 8px 20px rgba(0,0,0,0.45);
+    }
+
+    .nav ul {
+      display: flex;
+      gap: 26px;
+      list-style: none;
+      font-size: 0.95rem;
+      color: rgba(244, 247, 255, 0.76);
+    }
+
+    .nav li a {
+      position: relative;
+      padding: 8px 2px;
+    }
+
+    .nav li a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: 0.25s;
+      box-shadow: 0 0 10px rgba(185, 130, 74, 0.28);
+    }
+
+    .nav li a:hover::after {
+      width: 100%;
+    }
+
+    .download-btn {
+      position: fixed;
+      right: 28px;
+      bottom: 28px;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border-radius: 3px;
+      font-weight: 900;
+      color: var(--text);
+      background: var(--steel);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--line-strong);
+      transition: 0.25s;
+    }
+
+    .download-btn:hover {
+      background: var(--steel-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    }
+
+    .page-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 96px 0 70px;
+    }
+
+    .hero {
+      width: min(1180px, 92%);
+      margin: 0 auto;
+      min-height: calc(100vh - 166px);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: 50px;
+      position: relative;
+    }
+
+    .hero-text .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 3px;
+      color: #b8c0ca;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      line-height: 0.95;
+      letter-spacing: -4px;
+      margin-bottom: 24px;
+    }
+
+    h1 span {
+      display: block;
+      color: transparent;
+      background: linear-gradient(90deg, #d4d9df, #7d8793, var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .hero-text p {
+      width: min(680px, 100%);
+      color: var(--muted);
+      font-size: 1.12rem;
+      line-height: 2;
+      margin-bottom: 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 150px;
+      padding: 14px 22px;
+      border-radius: 3px;
+      font-weight: 800;
+      transition: 0.25s;
+      cursor: pointer;
+      border: 1px solid var(--line-strong);
+    }
+
+    .btn-primary {
+      background: var(--steel);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.035), 0 10px 26px rgba(0,0,0,0.42);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.045);
+      color: #fff;
+    }
+
+    .btn:hover {
+      background: var(--steel-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+
+    .ship-scene {
+      position: relative;
+      height: 520px;
+      display: grid;
+      place-items: center;
+    }
+
+    .orbit {
+      position: absolute;
+      width: 430px;
+      height: 430px;
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      animation: rotate 18s linear infinite;
+    }
+
+    .orbit::before,
+    .orbit::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #806645;
+      box-shadow: 0 0 9px rgba(128, 102, 69, 0.35);
+    }
+
+    .orbit::before {
+      top: 42px;
+      left: 50px;
+    }
+
+    .orbit::after {
+      right: 18px;
+      bottom: 92px;
+      background: #6b4b4b;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .ship {
+      position: relative;
+      width: 390px;
+      height: 250px;
+      filter: drop-shadow(0 38px 55px rgba(0, 0, 0, 0.64)) brightness(1.35) contrast(1.2);
+      animation: shipMotion 7s ease-in-out infinite;
+    }
+
+    @keyframes shipMotion {
+      0%, 100% { transform: translate(-10px, 0) rotate(-8deg); }
+      50% { transform: translate(30px, -22px) rotate(-6deg); }
+    }
+
+    .ship::after {
+      content: "";
+      position: absolute;
+      inset: -20% -40%;
+      background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,0.28) 48%, transparent 56%);
+      transform: translateX(-80%);
+      animation: shipLightSweep 6s ease-in-out infinite;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    @keyframes shipLightSweep {
+      0% { transform: translateX(-80%); opacity: 0; }
+      20% { opacity: 0.6; }
+      50% { transform: translateX(40%); opacity: 0.9; }
+      80% { opacity: 0.4; }
+      100% { transform: translateX(120%); opacity: 0; }
+    }
+
+    .ship::before {
+      content: "";
+      position: absolute;
+      left: 118px;
+      top: 14px;
+      width: 138px;
+      height: 48px;
+      background: rgba(130, 145, 160, 0.09);
+      border: 2px solid rgba(150, 164, 178, 0.28);
+      transform: skewX(-18deg);
+      box-shadow: inset 0 0 18px rgba(0,0,0,0.25);
+    }
+
+    .ship-body {
+      position: absolute;
+      left: 54px;
+      top: 74px;
+      width: 260px;
+      height: 104px;
+      background: linear-gradient(135deg, #e3e7ee 0%, #8a95a6 44%, #2b3342 100%);
+      border: 3px solid rgba(245, 248, 255, 0.7);
+      clip-path: polygon(0 35%, 14% 8%, 68% 0, 100% 48%, 72% 100%, 13% 90%);
+      overflow: hidden;
+      box-shadow: inset -18px -18px 30px rgba(0,0,0,0.25), inset 18px 12px 22px rgba(255,255,255,0.28);
+    }
+
+    .ship-body::before {
+      content: "";
+      position: absolute;
+      right: 50px;
+      top: 20px;
+      width: 72px;
+      height: 42px;
+      background: linear-gradient(135deg, #bfe9ff, #4f6bff);
+      border: 4px solid rgba(255, 255, 255, 0.85);
+      transform: skewX(-14deg);
+      box-shadow: 0 0 22px rgba(120,180,255,0.45);
+    }
+
+    .ship-wing {
+      position: absolute;
+      left: 94px;
+      bottom: 26px;
+      width: 138px;
+      height: 64px;
+      background: linear-gradient(135deg, #7f8aa0, #2a3444);
+      clip-path: polygon(8% 0, 100% 20%, 68% 100%, 0 75%);
+      border: 2px solid rgba(210, 220, 235, 0.55);
+    }
+
+    .ship-wing::before {
+      content: "";
+      position: absolute;
+      inset: 12px 26px;
+      background: rgba(255,255,255,0.12);
+      transform: skewX(-22deg);
+    }
+
+    .ship-nose {
+      position: absolute;
+      right: 12px;
+      top: 91px;
+      width: 112px;
+      height: 76px;
+      clip-path: polygon(0 8%, 100% 50%, 0 92%);
+      background: linear-gradient(135deg, #f0f3f9, #9aa6b8 62%, #3a4250);
+      border-left: 2px solid rgba(255,255,255,0.6);
+    }
+
+    .ship-nose::after {
+      content: "";
+      position: absolute;
+      left: 24px;
+      top: 24px;
+      width: 34px;
+      height: 22px;
+      background: rgba(140,200,255,0.85);
+      box-shadow: 0 0 18px rgba(140,200,255,0.6);
+    }
+
+    .flame {
+      position: absolute;
+      left: 0;
+      top: 108px;
+      width: 106px;
+      height: 48px;
+      clip-path: polygon(0 50%, 22% 12%, 100% 24%, 100% 76%, 22% 88%);
+      background: linear-gradient(90deg, transparent, #7a2f2f, #e3a24a, #7fd3ff);
+      filter: blur(1px) brightness(1.2);
+      animation: flame 0.35s infinite alternate;
+    }
+
+    @keyframes flame {
+      from { transform: scaleX(0.85); opacity: 0.7; }
+      to { transform: scaleX(1.12); opacity: 0.95; }
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+
+    .section-title .eyebrow {
+      color: var(--accent);
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-title h2 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      margin-bottom: 14px;
+    }
+
+    .section-title p {
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .card,
+    .mission,
+    .step,
+    .panel,
+    .console,
+    .cta {
+      outline: 1px solid rgba(180,190,200,0.06);
+      outline-offset: -7px;
+    }
+
+    .card,
+    .mission,
+    .step,
+    .panel,
+    .console,
+    .cta,
+    .role,
+    .role-btn,
+    .scanner-screen,
+    .planet-visual,
+    .scan-list div {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 50px rgba(0,0,0,0.34);
+    }
+
+    .card {
+      position: relative;
+      min-height: 230px;
+      padding: 24px;
+      border-radius: 6px;
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+      transition: 0.28s;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      background: radial-gradient(circle at top right, rgba(185, 130, 74, 0.11), transparent 45%);
+      opacity: 0;
+      transition: 0.28s;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      border-color: rgba(185, 130, 74, 0.28);
+      box-shadow: 0 22px 58px rgba(0,0,0,0.45);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      margin-bottom: 22px;
+      font-size: 1.6rem;
+      background: var(--steel);
+      color: var(--text);
+    }
+
+    .card h3 {
+      font-size: 1.28rem;
+      margin-bottom: 12px;
+    }
+
+    .card p {
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 0.96rem;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .panel {
+      padding: 34px;
+      border-radius: 6px;
+      backdrop-filter: blur(18px);
+    }
+
+    .panel h2 {
+      font-size: 2.4rem;
+      margin-bottom: 18px;
+    }
+
+    .panel p {
+      color: var(--muted);
+      line-height: 1.9;
+      margin-bottom: 18px;
+    }
+
+    .roles {
+      display: grid;
+      gap: 14px;
+    }
+
+    .role {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-radius: 4px;
+      box-shadow: none;
+    }
+
+    .role strong {
+      color: var(--accent);
+    }
+
+    .role span {
+      color: var(--muted-2);
+      font-size: 0.92rem;
+    }
+
+    .interactive-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .role-buttons {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .role-btn {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 4px;
+      color: rgba(238, 243, 255, 0.76);
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.25s;
+      box-shadow: none;
+    }
+
+    .role-btn:hover,
+    .role-btn.active {
+      color: #f0f2f4;
+      background: #3a4652;
+      border-color: rgba(185, 130, 74, 0.42);
+      transform: translateX(6px);
+    }
+
+    .console {
+      position: relative;
+      min-height: 240px;
+      padding: 22px;
+      border-radius: 6px;
+      background:
+        linear-gradient(180deg, rgba(20, 24, 30, 0.92), rgba(8, 11, 15, 0.9)),
+        radial-gradient(circle at top right, rgba(185, 130, 74, 0.08), transparent 42%);
+      overflow: hidden;
+    }
+
+    .console::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.026), rgba(255,255,255,0.026) 1px, transparent 1px, transparent 9px);
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    .console-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .console-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      color: var(--muted-2);
+      font-size: 0.86rem;
+    }
+
+    .status-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-light::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(185, 130, 74, 0.28);
+    }
+
+    .scanner-screen {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      margin-bottom: 10px;
+      background:
+        linear-gradient(135deg, rgba(185, 130, 74, 0.08), transparent 44%),
+        rgba(255,255,255,0.025);
+      position: relative;
+      box-shadow: none;
+    }
+
+    .scanner-screen::before,
+    .scanner-screen::after {
+      content: "";
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border-color: var(--accent);
+      opacity: 0.52;
+    }
+
+    .scanner-screen::before {
+      left: 10px;
+      top: 10px;
+      border-left: 2px solid;
+      border-top: 2px solid;
+    }
+
+    .scanner-screen::after {
+      right: 10px;
+      bottom: 10px;
+      border-right: 2px solid;
+      border-bottom: 2px solid;
+    }
+
+    .planet-visual {
+      height: 80px;
+      display: grid;
+      place-items: center;
+      font-size: 3.6rem;
+      background:
+        radial-gradient(circle, rgba(185, 130, 74, 0.16), transparent 60%),
+        rgba(0, 0, 0, 0.28);
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.22);
+    }
+
+    #planetTitle {
+      font-size: 1.7rem;
+      margin-bottom: 6px;
+    }
+
+    #planetDesc {
+      color: var(--muted);
+      line-height: 1.65;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.35s ease, opacity 0.25s ease;
+    }
+
+    .console:hover #planetDesc {
+      max-height: 90px;
+      opacity: 1;
+    }
+
+    .scan-list {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 6px;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.35s ease, opacity 0.25s ease;
+    }
+
+    .console:hover .scan-list {
+      max-height: 70px;
+      opacity: 1;
+    }
+
+    .scan-list div {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 6px;
+      padding: 6px 8px;
+      border-left: 3px solid rgba(185, 130, 74, 0.52);
+      box-shadow: none;
+    }
+
+    .scan-list strong {
+      color: var(--accent);
+    }
+
+    .scan-list span {
+      color: var(--muted);
+    }
+
+    .meter {
+      margin-top: 10px;
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted-2);
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+    }
+
+    .bar {
+      height: 9px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.075);
+      border: 1px solid rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      width: var(--value);
+      height: 100%;
+      border-radius: inherit;
+      background: #7d8793;
+      transition: width 0.45s ease;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      counter-reset: step;
+    }
+
+    .step {
+      position: relative;
+      padding: 28px 24px;
+      border-radius: 6px;
+      min-height: 220px;
+    }
+
+    .step::before {
+      counter-increment: step;
+      content: "0" counter(step);
+      display: inline-flex;
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 3px;
+      background: var(--steel);
+      border: 1px solid var(--line-strong);
+    }
+
+    .step h3 {
+      font-size: 1.35rem;
+      margin-bottom: 12px;
+    }
+
+    .step p {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .mission-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .mission {
+      padding: 28px;
+      border-radius: 6px;
+      transition: 0.25s;
+    }
+
+    .mission:hover {
+      transform: translateY(-8px) scale(1.01);
+      border-color: rgba(185, 130, 74, 0.28);
+      box-shadow: 0 22px 58px rgba(0,0,0,0.45);
+    }
+
+    .mission .label {
+      display: inline-block;
+      margin-bottom: 16px;
+      padding: 7px 12px;
+      border-radius: 3px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: #c99a68;
+      border: 1px solid rgba(185, 130, 74, 0.22);
+    }
+
+    .mission h3 {
+      margin-bottom: 12px;
+      font-size: 1.35rem;
+    }
+
+    .mission p {
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .cta {
+      padding: 58px 34px;
+      text-align: center;
+      border-radius: 6px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(126, 143, 160, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 30%, rgba(185, 130, 74, 0.1), transparent 35%),
+        rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(18px);
+    }
+
+    .cta h2 {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      margin-bottom: 16px;
+    }
+
+    .cta p {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      line-height: 1.9;
+      color: var(--muted);
+    }
+
+    .dev-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .dev-card {
+      padding: 22px 18px;
+      background: rgba(18, 22, 27, 0.72);
+      border: 1px solid var(--line);
+      text-align: left;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.28);
+    }
+
+    .dev-card h3 {
+      color: var(--accent);
+      margin-bottom: 10px;
+      font-size: 1.25rem;
+    }
+
+    .dev-card p {
+      margin: 0;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .asset-links {
+      margin: 28px auto 0;
+      padding: 20px;
+      max-width: 760px;
+      display: grid;
+      gap: 10px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .asset-links h3 {
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .asset-links a {
+      color: #c99a68;
+      word-break: break-word;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .asset-links a:hover {
+      color: #e0b47d;
+    }
+
+    footer {
+      color: var(--muted-2);
+      text-align: center;
+      font-size: 0.92rem;
+      margin-top: 28px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: 0.7s ease;
+    }
+
+    .reveal.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .split,
+      .interactive-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ship-scene {
+        height: 380px;
+      }
+
+      .cards,
+      .timeline,
+      .mission-board,
+      .dev-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .scanner-screen,
+      .scan-list div {
+        grid-template-columns: 1fr;
+      }
+
+      .planet-visual {
+        height: 100px;
+      }
+
+      .nav {
+        height: auto;
+        padding: 18px 0;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px 18px;
+      }
+
+      .download-btn {
+        right: 18px;
+        bottom: 18px;
+        padding: 12px 16px;
+      }
+
+      .page-section {
+        padding-top: 140px;
+        min-height: auto;
+      }
+
+      h1 {
+        letter-spacing: -2px;
+      }
+
+      .cards,
+      .timeline,
+      .mission-board,
+      .dev-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ship {
+        transform: scale(0.82) rotate(-9deg);
+      }
+
+      .orbit {
+        width: 320px;
+        height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#top" class="logo">
+        <span>Star Repairer</span>
+      </a>
+      <ul>
+        <li><a href="#roles">太空飛行</a></li>
+        <li><a href="#explore">星球探索</a></li>
+        <li><a href="#mission">維修委託</a></li>
+        <li><a href="#loop">核心循環</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <a class="download-btn" href="https://youtu.be/dQw4w9WgXcQ?si=4zZC8PSoE0xvMA00" target="_blank" rel="noopener noreferrer">⬇ 下載</a>
+
+  <main id="top">
+    <section class="page-section">
+      <div class="hero">
+        <div class="hero-text reveal">
+          <div class="tag">多人合作派對遊戲</div>
+          <h1>為了還債，<span>努力地工作。</span></h1>
+          <p>
+            你和朋友們試圖創業想經營一間太空飛船維修站，然而剛起步就遭遇詐騙負債累累...只能自行前往太空星球尋找維修可能所需要的材料及資源，努力賺取維修費用，償還債務。
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#loop">玩法循環</a>
+            <a class="btn btn-secondary" href="#roles">飛船職位</a>
+          </div>
+        </div>
+
+        <div class="ship-scene reveal">
+          <div class="orbit"></div>
+          <div class="ship" aria-label="太空船插圖">
+            <div class="flame"></div>
+            <div class="ship-wing"></div>
+            <div class="ship-body"></div>
+            <div class="ship-nose"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roles" class="page-section">
+      <div class="container">
+        <div class="section-title reveal">
+          <div class="eyebrow">Crew Roles</div>
+          <h2>在太空中穿梭</h2>
+          <p>進入遊戲後將會出生在太空船內。船上有五個位置：一個指揮、一個駕駛、兩個砲台與一個維修員。玩家可自行選擇，且可任意更換。協力避免成為太空垃圾。</p>
+        </div>
+
+        <div class="cards">
+          <article class="card reveal">
+            <div class="icon">🧭</div>
+            <h3>指揮</h3>
+            <p>觀察航線和危險，開啟防禦罩阻擋撞擊</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon">🎮</div>
+            <h3>駕駛</h3>
+            <p>操控太空船穿越碎石</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon">💥</div>
+            <h3>砲手</h3>
+            <p>射碎隕石、清出道路</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon">🔧</div>
+            <h3>維修員</h3>
+            <p>修復被撞擊後的太空船</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="explore" class="page-section">
+      <div class="container split">
+        <div class="panel reveal">
+          <h2>降落星球，帶回能賺錢的一切</h2>
+          <p>
+            抵達星球後，玩家離開太空船展開探索。可以爆破礦脈、手動敲礦、採集特殊流體，甚至捕捉動物作為資源。
+          </p>
+          <p>
+            需要親自清理出道路，還有可能遇到危險的天災，同時背包負重，也將影響移動速度和體力消耗速度。
+          </p>
+        </div>
+
+        <div class="roles reveal">
+          <div class="role"><strong>礦物開採</strong><span>爆破或手動敲取</span></div>
+          <div class="role"><strong>流體採集</strong><span>用來解鎖道路和維修任務</span></div>
+          <div class="role"><strong>動物捕捉</strong><span>特殊資源與委託材料</span></div>
+          <div class="role"><strong>天災壓力</strong><span>毒霧、沙塵暴、隕石雲</span></div>
+          <div class="role"><strong>負重系統</strong><span>影響速度與體力消耗</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mission" class="page-section">
+      <div class="container">
+        <div class="section-title reveal">
+          <div class="eyebrow">Repair Contracts</div>
+          <h2>接委託，進客戶船修到懷疑人生</h2>
+          <p>維修委託會以小遊戲呈現，有些還需要星球探索取得的資源。</p>
+        </div>
+
+        <div class="mission-board">
+          <article class="mission reveal">
+            <span class="label">緊急任務</span>
+            <h3>限時搶修</h3>
+            <p>共同任務，需要在倒數計時內完成，沒來得及就會讓整個委託失敗</p>
+          </article>
+          <article class="mission reveal">
+            <span class="label">一般任務</span>
+            <h3>小遊戲維修</h3>
+            <p>接線、校準、清理堵塞、替換零件，每人的任務都各不相同</p>
+          </article>
+          <article class="mission reveal">
+            <span class="label">資源需求</span>
+            <h3>探索成果派上用場</h3>
+            <p>部分任務需求探索收集來的資源，讓探索與維修互相連動</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="loop" class="page-section">
+      <div class="container">
+        <div class="section-title reveal">
+          <div class="eyebrow">Core Loop</div>
+          <h2>資源及技術持續向上</h2>
+          <p>整體遊戲節奏圍繞四個階段，每一輪都讓隊伍更有效率。</p>
+        </div>
+
+        <div class="timeline">
+          <article class="step reveal">
+            <h3>探索收集</h3>
+            <p>開船在太空中尋找星球，降落後收集資源</p>
+          </article>
+          <article class="step reveal">
+            <h3>維修委託</h3>
+            <p>前往客戶船處理各式小遊戲任務</p>
+          </article>
+          <article class="step reveal">
+            <h3>獲得酬勞</h3>
+            <p>完成委託後取得收入，也能保存探索取得的珍貴資源</p>
+          </article>
+          <article class="step reveal">
+            <h3>科技升級</h3>
+            <p>解鎖更多開採設備、提高效率、升級艙室並開放新功能</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section">
+      <div class="container">
+        <div class="cta reveal">
+          <div class="section-title" style="margin-bottom: 28px;">
+            <div class="eyebrow">Development Team</div>
+            <h2>開發人員介紹</h2>
+            <p>本專題由四位成員分工完成，負責不同遊戲場景、建模與素材整合。</p>
+          </div>
+
+          <div class="dev-grid">
+            <article class="dev-card">
+              <h3>馮可棠</h3>
+              <p>製作飛船內部操作的場景</p>
+            </article>
+            <article class="dev-card">
+              <h3>羅正楊</h3>
+              <p>製作星球探索的場景</p>
+            </article>
+            <article class="dev-card">
+              <h3>鄭家泓</h3>
+              <p>製作維修飛船的場景</p>
+            </article>
+            <article class="dev-card">
+              <h3>張真雅</h3>
+              <p>尋找及製作整合建模</p>
+            </article>
+          </div>
+
+          <div class="asset-links">
+            <h3>模型使用連結</h3>
+            <a href="https://www.cgtrader.com/free-3d-models/scanned/various/amethyst-stone" target="_blank" rel="noopener noreferrer">礦石模型｜Amethyst Stone</a>
+            <a href="https://www.cgtrader.com/free-3d-models/space/spaceship/intrepid-spaceship" target="_blank" rel="noopener noreferrer">飛船模型｜Intrepid Spaceship</a>
+          </div>
+        </div>
+        <footer>© 第三組</footer>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const reveals = document.querySelectorAll('.reveal');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('show');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.16 });
+
+    reveals.forEach((item) => observer.observe(item));
+
+    document.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (!target) return;
+        event.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+
+
+    let currentSectionIndex = 0;
+    let isSnapping = false;
+    const sections = Array.from(document.querySelectorAll('.page-section'));
+
+    function snapToSection(index) {
+      const targetIndex = Math.max(0, Math.min(index, sections.length - 1));
+      currentSectionIndex = targetIndex;
+      isSnapping = true;
+      sections[targetIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.setTimeout(() => {
+        isSnapping = false;
+      }, 850);
+    }
+
+    window.addEventListener('wheel', (event) => {
+      if (Math.abs(event.deltaY) < 20) return;
+      event.preventDefault();
+      if (isSnapping) return;
+      snapToSection(currentSectionIndex + (event.deltaY > 0 ? 1 : -1));
+    }, { passive: false });
+
+    window.addEventListener('keydown', (event) => {
+      if (isSnapping) return;
+      if (event.key === 'ArrowDown' || event.key === 'PageDown') {
+        event.preventDefault();
+        snapToSection(currentSectionIndex + 1);
+      }
+      if (event.key === 'ArrowUp' || event.key === 'PageUp') {
+        event.preventDefault();
+        snapToSection(currentSectionIndex - 1);
+      }
+    });
+
+    window.addEventListener('scroll', () => {
+      if (isSnapping) return;
+      const nearest = sections.reduce((best, section, index) => {
+        const distance = Math.abs(section.getBoundingClientRect().top);
+        return distance < best.distance ? { index, distance } : best;
+      }, { index: currentSectionIndex, distance: Infinity });
+      currentSectionIndex = nearest.index;
+    });
+
+    const downloadButton = document.querySelector('.download-btn');
+
+    function runSmokeTests() {
+      console.assert(!document.documentElement.outerHTML.includes('850);\n    }\n\n    window.addEventListener'), 'stray 850 token should be removed');
+      console.assert(Object.keys(planetData).length === 3, 'planet scanner should have exactly 3 planet options');
+      console.assert(planetButtons.length === 3, 'planet scanner should render exactly 3 buttons');
+      console.assert(sections.length >= 6, 'page should contain multiple snap sections');
+      console.assert(typeof snapToSection === 'function', 'snapToSection should exist');
+      console.assert(downloadButton instanceof HTMLElement, 'video link button should exist');
+      console.assert(downloadButton.href.includes('youtu.be/dQw4w9WgXcQ'), 'video link should point to the requested URL');
+    }
+
+    runSmokeTests();
+  </script>
+</body>
+</html>
